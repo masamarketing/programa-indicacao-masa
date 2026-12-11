@@ -463,12 +463,12 @@ body.logado .btn-topo{display:inline-flex}
   var buscando = false;
 
   var rotear = function(d){
-    if(!d || d.erro_tecnico || d.ok === false && d.motivo !== 'nao_cliente'){
+    if(d && (d.motivo === 'sessao_invalida' || d.motivo === 'sessao_expirada')){ sair(); return; }
+    if(!d || d.erro_tecnico || (d.ok === false && d.motivo !== 'nao_cliente')){
       $('#erroCodigo').textContent = d && d.error ? 'Código: ' + d.error : '';
       mostrar('eErro');
       return;
     }
-    if(d.motivo === 'sessao_invalida' || d.motivo === 'sessao_expirada'){ sair(); return; }
     if(d.encontrado === false || d.motivo === 'nao_cliente'){ mostrar('eNaoCliente'); return; }
     desenhar(d);
   };
