@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MASA Growth · Minhas indicações</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --petroleo:#0F2535; --petroleo-2:#1A3547; --verde:#2A9A69; --verde-esc:#21805A; --verde-claro:#E7F4EE;
+  --ouro:#E6B830; --ouro-claro:#FBF4DC; --tinta:#14212B; --cinza:#5B6872; --cinza-2:#8A949B;
+  --linha:#E3E7EA; --fundo:#F5F7F8; --branco:#FFFFFF; --erro:#B4442F; --erro-claro:#F8E9E5;
+  --raio:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.5;color:var(--tinta);background:var(--fundo);min-height:100vh}
+a{color:var(--verde-esc)}
+button{font:inherit;cursor:pointer}
+
+/* topo */
+.topo{background:var(--petroleo);color:#fff}
+.topo-in{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff}
+.marca img{height:34px;display:block}
+.marca-txt{font-size:13px;color:#B9C6CF;border-left:1px solid rgba(255,255,255,.2);padding-left:14px}
+.topo-acoes{display:flex;gap:8px}
+.btn-topo{background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:var(--raio);padding:7px 14px;font-size:13px;font-weight:500;display:none;align-items:center;gap:8px}
+.btn-topo:hover{border-color:rgba(255,255,255,.6)}
+body.logado .btn-topo{display:inline-flex}
+.btn-topo[data-busy] .spin{display:inline-block}
+
+/* faixa de abertura */
+.faixa{background:var(--petroleo);color:#fff;padding:36px 24px 88px}
+.faixa-in{max-width:1040px;margin:0 auto}
+.selo{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro);margin-bottom:10px}
+.faixa h1{font-size:34px;line-height:1.15;font-weight:700;max-width:620px}
+.faixa p{color:#C5D0D7;margin-top:10px;max-width:560px}
+
+.conteudo{max-width:1040px;margin:-56px auto 48px;padding:0 24px}
+
+/* estados */
+.estado{display:none}
+.estado.ativo{display:block}
+
+/* cartões e formulários */
+.cartao{background:var(--branco);border:1px solid var(--linha);border-radius:8px;padding:32px}
+.cartao-form{max-width:440px}
+.cartao h2{font-size:22px;font-weight:700;margin-bottom:6px}
+.sub{color:var(--cinza);margin-bottom:24px}
+.campo{margin-bottom:16px}
+.campo label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.campo input{width:100%;font:inherit;padding:11px 12px;border:1px solid #CBD2D7;border-radius:var(--raio);background:#fff;color:var(--tinta)}
+.campo input:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 3px rgba(42,154,105,.15)}
+.campo.err input{border-color:var(--erro)}
+.campo .dica{display:none;font-size:12.5px;color:var(--erro);margin-top:5px}
+.campo.err .dica{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--raio);padding:12px 18px;font-weight:700;font-size:15px;text-decoration:none}
+.btn-verde{background:var(--verde);color:#fff;width:100%}
+.btn-verde:hover{background:var(--verde-esc)}
+.btn-verde:disabled{opacity:.7;cursor:default}
+.btn-ouro{background:var(--ouro);color:var(--petroleo)}
+.btn-ouro:hover{background:#D8A920}
+.btn-linha{background:#fff;border:1px solid #CBD2D7;color:var(--tinta)}
+.alerta{display:none;background:var(--erro-claro);color:var(--erro);border-radius:var(--raio);padding:10px 12px;font-size:13.5px;margin-bottom:16px}
+.alerta.on{display:block}
+.troca{margin-top:18px;font-size:14px;color:var(--cinza);text-align:center}
+.troca a{font-weight:700;text-decoration:none}
+.spin{display:none;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
+.btn .spin{display:inline-block}
+.spin.lg{display:inline-block;width:34px;height:34px;border-width:3px;color:var(--verde)}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.centro{text-align:center;padding:56px 32px}
+.centro h2{margin-top:18px}
+.centro .sub{margin:8px auto 24px;max-width:420px}
+.centro .acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.icone-circ{width:56px;height:56px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ouro-claro);color:#8A6A0C}
+.icone-circ.erro{background:var(--erro-claro);color:var(--erro)}
+.codigo{font-size:12px;color:var(--cinza-2);margin-top:14px}
+
+/* painel */
+.ola{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.ola{min-height:56px}
+.ola h2{font-size:22px;font-weight:700;color:#fff}
+.ola p{color:#C5D0D7}
+.atualizado{font-size:12.5px;color:#9FB0BB}
+.metricas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.metrica{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:20px 22px}
+.metrica .rot{font-size:13px;color:var(--cinza);font-weight:500}
+.metrica .val{font-size:30px;font-weight:700;margin-top:4px;line-height:1.2}
+.metrica .nota{font-size:12.5px;color:var(--cinza-2);margin-top:2px}
+.metrica.destaque{border-color:var(--ouro);box-shadow:inset 3px 0 0 var(--ouro)}
+
+.escada{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:22px 24px;margin-bottom:16px}
+.escada-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.escada-top h3{font-size:16px;font-weight:700}
+.escada-top span{font-size:13px;color:var(--cinza)}
+.degraus{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.degraus::before{content:'';position:absolute;left:10%;right:10%;top:15px;height:2px;background:var(--linha)}
+.degraus .trilho{position:absolute;left:10%;top:15px;height:2px;background:var(--verde);width:0;transition:width .5s}
+.degrau{position:relative;text-align:center}
+.degrau .pt{width:32px;height:32px;border-radius:50%;margin:0 auto;background:#fff;border:2px solid var(--linha);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--cinza-2)}
+.degrau .v{font-size:15px;font-weight:700;margin-top:8px}
+.degrau .l{font-size:12px;color:var(--cinza-2)}
+.degrau.feito .pt{background:var(--verde);border-color:var(--verde);color:#fff}
+.degrau.atual .pt{box-shadow:0 0 0 4px rgba(42,154,105,.18)}
+.degrau.prox .pt{border-color:var(--ouro);color:#8A6A0C}
+
+.lista-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 12px;flex-wrap:wrap}
+.lista-top h3{font-size:16px;font-weight:700}
+.lista-top .cont{font-size:13px;color:var(--cinza)}
+.ind{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:18px 22px;margin-bottom:10px}
+.ind-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.ind-nome{font-weight:700;font-size:16px}
+.etiqueta{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;margin-top:6px;background:#EEF1F3;color:var(--cinza)}
+.etiqueta i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.etiqueta.contato,.etiqueta.reuniao,.etiqueta.proposta{background:#E8EEF3;color:var(--petroleo-2)}
+.etiqueta.fechado{background:var(--verde-claro);color:var(--verde-esc)}
+.etiqueta.perdido{background:#F1EFEF;color:#7B6F6F}
+.ind-v{text-align:right;white-space:nowrap}
+.ind-v .n{font-size:18px;font-weight:700}
+.ind-v .s{font-size:12px;color:var(--cinza-2)}
+.ind-v.pago .n{color:var(--verde-esc)}
+.linha-tempo{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px}
+.passo .barra{height:4px;border-radius:2px;background:var(--linha)}
+.passo.on .barra{background:var(--verde)}
+.passo .t{font-size:11.5px;color:var(--cinza-2);margin-top:6px}
+.passo.cur .t{color:var(--tinta);font-weight:700}
+.ind.perdido{opacity:.7}
+.ind.perdido .passo.on .barra{background:#B8BEC2}
+
+.vazio{background:#fff;border:1px dashed #CBD2D7;border-radius:8px;padding:36px;text-align:center}
+.vazio h3{font-size:18px;font-weight:700}
+.vazio p{color:var(--cinza);margin:6px auto 20px;max-width:440px}
+
+.cta{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--petroleo);color:#fff;border-radius:8px;padding:22px 24px;margin-top:20px}
+.cta h3{font-size:17px;font-weight:700}
+.cta p{color:#C5D0D7;font-size:14px}
+.regras{font-size:13px;color:var(--cinza);margin-top:14px}
+
+.rodape{max-width:1040px;margin:0 auto;padding:0 24px 32px;font-size:12.5px;color:var(--cinza-2)}
+
+@media (max-width:760px){
+  .faixa h1{font-size:27px}
+  .metricas{grid-template-columns:1fr}
+  .cartao{padding:24px}
+  .marca-txt{display:none}
+  .passo .t{font-size:10.5px}
+  .degrau .l{display:none}
+  .degrau .v{font-size:13px}
+  .atualizado{color:var(--cinza-2)}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="https://masamarketing.com.br/" aria-label="MASA Growth">
+      <img src="https://email-editor-production.s3.amazonaws.com/images/1011265/Group%201.png" alt="MASA Growth">
+      <span class="marca-txt">Programa de Indicação</span>
+    </a>
+    <div class="topo-acoes">
+      <button class="btn-topo" id="btnAtualizar" type="button"><span class="spin"></span>Atualizar</button>
+      <button class="btn-topo sair" type="button">Sair</button>
+    </div>
+  </div>
+</header>
+
+<section class="faixa">
+  <div class="faixa-in">
+    <span class="selo">Programa de Indicação MASA</span>
+    <h1 id="faixaTitulo">Acompanhe as empresas que você indicou</h1>
+    <p id="faixaSub">Veja em que etapa está cada indicação e quanto você já acumulou em vouchers.</p>
+  </div>
+</section>
+
+<main class="conteudo">
+
+  <!-- LOGIN -->
+  <section class="estado ativo" id="eLogin">
+    <div class="cartao cartao-form">
+      <h2>Entrar</h2>
+      <p class="sub">Use o e-mail que você usa com a MASA.</p>
+      <div class="alerta" id="loginErro"></div>
+      <form id="formLogin" novalidate>
+        <div class="campo" id="fLoginEmail">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" type="email" autocomplete="username" placeholder="voce@empresa.com.br">
+          <span class="dica">Informe um e-mail válido.</span>
+        </div>
+        <div class="campo" id="fLoginSenha">
+          <label for="loginSenha">Senha</label>
+          <input id="loginSenha" type="password" autocomplete="current-password" placeholder="Sua senha">
+          <span class="dica">Informe sua senha.</span>
+        </div>
+        <button class="btn btn-verde" type="submit">Entrar</button>
+      </form>
+      <p class="troca">Primeiro acesso? <a href="#" id="irCadastro">Criar conta</a></p>
+    </div>
+  </section>
+
+  <!-- CADASTRO -->
+  <section class="estado" id="eCadastro">
+    <div class="cartao cartao-form">
+      <h2>Criar conta</h2>
+      <p class="sub">O programa é exclusivo para clientes MASA. Use o e-mail cadastrado no seu contrato.</p>
+      <div class="alerta" id="cadErro"></div>
+      <form id="formCadastro" novalidate>
+        <div class="campo" id="fCadNome">
+          <label for="cadNome">Seu nome</label>
+          <input id="cadNome" type="text" autocomplete="name" placeholder="Nome e sobrenome">
+          <span class="dica">Informe seu nome.</span>
+        </div>
+        <div class="campo" id="fCadEmail">
+          <label for="cadEmail">E-mail</label>
+          <input id="cadEmail" type="email" autocomplete="username" placeholder="voce@empresa.com.br">
+          <span class="dica">Informe um e-mail válido.</span>
+        </div>
+        <div class="campo" id="fCadSenha">
+          <label for="cadSenha">Senha</label>
+          <input id="cadSenha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+          <span class="dica">A senha precisa ter pelo menos 8 caracteres.</span>
+        </div>
+        <div class="campo" id="fCadConf">
+          <label for="cadConf">Confirmar senha</label>
+          <input id="cadConf" type="password" autocomplete="new-password" placeholder="Repita a senha">
+          <span class="dica">As senhas não conferem.</span>
+        </div>
+        <button class="btn btn-verde" type="submit">Criar conta</button>
+      </form>
+      <p class="troca">Já tem conta? <a href="#" id="irLogin">Entrar</a></p>
+    </div>
+  </section>
+
+  <!-- CARREGANDO -->
+  <section class="estado" id="eCarregando">
+    <div class="cartao centro">
+      <span class="spin lg"></span>
+      <h2 id="carTitulo">Buscando suas indicações</h2>
+      <p class="sub" id="carSub">Isso leva alguns segundos.</p>
+    </div>
+  </section>
+
+  <!-- NÃO CLIENTE -->
+  <section class="estado" id="eNaoCliente">
+    <div class="cartao centro">
+      <span class="icone-circ"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></span>
+      <h2>Não encontramos um contrato com este e-mail</h2>
+      <p class="sub">O programa é exclusivo para clientes MASA. Confira se usou o e-mail do seu contrato ou fale com o seu atendimento.</p>
+      <div class="acoes">
+        <a class="btn btn-ouro" href="https://masamarketing.com.br/" target="_blank" rel="noopener">Falar com a MASA</a>
+        <button class="btn btn-linha voltar" type="button">Voltar ao login</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ERRO TÉCNICO -->
+  <section class="estado" id="eErro">
+    <div class="cartao centro">
+      <span class="icone-circ erro"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17v.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span>
+      <h2>Não conseguimos carregar seus dados agora</h2>
+      <p class="sub">O problema é do nosso lado, não do seu cadastro. Tente de novo em alguns minutos.</p>
+      <div class="acoes">
+        <button class="btn btn-ouro" id="btnTentar" type="button">Tentar novamente</button>
+        <button class="btn btn-linha voltar" type="button">Voltar ao login</button>
+      </div>
+      <p class="codigo" id="erroCodigo"></p>
+    </div>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="estado" id="ePainel">
+    <div class="ola">
+      <div>
+        <h2 id="olaNome">Olá</h2>
+        <p id="olaSub">Aqui estão suas indicações até agora.</p>
+      </div>
+      <span class="atualizado" id="atualizado"></span>
+    </div>
+
+    <div class="metricas">
+      <div class="metrica"><div class="rot">Empresas indicadas</div><div class="val" id="mTotal">0</div><div class="nota" id="mTotalNota">&nbsp;</div></div>
+      <div class="metrica destaque"><div class="rot">Voucher acumulado</div><div class="val" id="mVoucher">R$ 0</div><div class="nota">Liberado a cada contrato fechado</div></div>
+      <div class="metrica"><div class="rot">Próxima recompensa</div><div class="val" id="mProx">R$ 100</div><div class="nota" id="mProxNota">no próximo contrato fechado</div></div>
+    </div>
+
+    <div class="escada">
+      <div class="escada-top">
+        <h3>Sua escada de recompensas</h3>
+        <span id="escadaLegenda">Nenhuma indicação convertida ainda</span>
+      </div>
+      <div class="degraus" id="degraus">
+        <span class="trilho" id="trilho"></span>
+        <div class="degrau" data-n="1"><div class="pt">1</div><div class="v">R$ 100</div><div class="l">1º contrato</div></div>
+        <div class="degrau" data-n="2"><div class="pt">2</div><div class="v">R$ 200</div><div class="l">2º contrato</div></div>
+        <div class="degrau" data-n="3"><div class="pt">3</div><div class="v">R$ 300</div><div class="l">3º contrato</div></div>
+        <div class="degrau" data-n="4"><div class="pt">4</div><div class="v">R$ 400</div><div class="l">4º contrato</div></div>
+        <div class="degrau" data-n="5"><div class="pt">5</div><div class="v">R$ 500</div><div class="l">5º em diante</div></div>
+      </div>
+    </div>
+
+    <div id="blocoVazio" class="vazio">
+      <h3>Sua conta está ativa no programa</h3>
+      <p>Indique uma empresa que precisa de previsibilidade de receita. A cada contrato fechado, você recebe um voucher.</p>
+      <a class="btn btn-ouro" href="https://lp.masamarketing.com.br/programa-de-indicacao-masa" target="_blank" rel="noopener">Indicar uma empresa</a>
+    </div>
+
+    <div id="blocoLista">
+      <div class="lista-top">
+        <h3>Suas indicações</h3>
+        <span class="cont" id="contagem"></span>
+      </div>
+      <div id="lista"></div>
+      <div class="cta">
+        <div>
+          <h3>Conhece outra empresa que precisa vender com previsibilidade?</h3>
+          <p>Cada nova indicação que vira contrato sobe um degrau na sua escada.</p>
+        </div>
+        <a class="btn btn-ouro" href="https://lp.masamarketing.com.br/programa-de-indicacao-masa" target="_blank" rel="noopener">Indicar uma empresa</a>
+      </div>
+    </div>
+    <p class="regras">O voucher é liberado quando a empresa indicada chega à etapa Contrato fechado. <a href="https://lp.masamarketing.com.br/programa-de-indicacao-masa-regulamento" target="_blank" rel="noopener">Ler o regulamento</a></p>
+  </section>
+
+</main>
+
+<footer class="rodape">MASA Growth · Engenharia de Receita · Programa de Indicação</footer>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var API = '/.netlify/functions';
+  var CHAVE_SESSAO = 'masa_indicador_sessao';
+  var DEMO = /[?&]demo=1/.test(location.search);
+
+  var VOUCHERS = [100, 200, 300, 400, 500];
+  var STATUS = {
+    recebida: { rot:'Indicação recebida',   cls:'recebida', passo:1 },
+    contato:  { rot:'Em contato',           cls:'contato',  passo:2 },
+    reuniao:  { rot:'Reunião agendada',     cls:'reuniao',  passo:3 },
+    proposta: { rot:'Proposta apresentada', cls:'proposta', passo:4 },
+    fechado:  { rot:'Contrato fechado',     cls:'fechado',  passo:5 },
+    perdido:  { rot:'Não avançou',          cls:'perdido',  passo:0 }
+  };
+  var PASSOS = ['Recebida','Em contato','Reunião','Proposta','Fechado'];
+
+  var DADOS_DEMO = {
+    encontrado:true, nome:'Mariana Costa', total_indicacoes:4, total_fechadas:2,
+    voucher_acumulado:300, proxima_recompensa:300, posicao_progressao:2,
+    indicacoes:[
+      { empresa:'Construtora Horizonte', status:'fechado',  voucher:100, data_indicacao:'2026-09-02' },
+      { empresa:'Arquitetura Lume',      status:'fechado',  voucher:200, data_indicacao:'2026-10-14' },
+      { empresa:'Metalúrgica Duarte',    status:'proposta', voucher:0,   data_indicacao:'2026-11-20' },
+      { empresa:'Revest Acabamentos',    status:'contato',  voucher:0,   data_indicacao:'2026-12-03' }
+    ]
+  };
+
+  /* ---------- utilitários ---------- */
+  var brl = function(n){ return 'R$ ' + Math.round(Number(n)||0).toLocaleString('pt-BR'); };
+  var emailValido = function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); };
+  var escapar = function(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  };
+  var horaAgora = function(){ return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+  var lerSessao = function(){ try { return localStorage.getItem(CHAVE_SESSAO) || ''; } catch(e){ return ''; } };
+  var gravarSessao = function(t){ try { localStorage.setItem(CHAVE_SESSAO, t); } catch(e){} };
+  var apagarSessao = function(){ try { localStorage.removeItem(CHAVE_SESSAO); } catch(e){} };
+
+  var mostrar = function(id){
+    $$('.estado').forEach(function(s){ s.classList.remove('ativo'); });
+    $('#' + id).classList.add('ativo');
+    document.body.classList.toggle('logado', id === 'ePainel');
+    window.scrollTo(0, 0);
+  };
+
+  var ocupado = function(btn, texto){
+    if(texto){
+      if(!btn.getAttribute('data-rot')) btn.setAttribute('data-rot', btn.innerHTML);
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>' + escapar(texto);
+    } else {
+      var r = btn.getAttribute('data-rot');
+      if(r){ btn.innerHTML = r; btn.removeAttribute('data-rot'); }
+      btn.disabled = false;
+    }
+  };
+
+  var post = function(rota, corpo){
+    return fetch(API + '/' + rota, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify(corpo || {})
+    }).then(function(r){ return r.json(); });
+  };
+
+  /* ---------- painel ---------- */
+  var desenhar = function(d){
+    var lista = d.indicacoes || [];
+    var vazio = lista.length === 0;
+    var primeiro = String(d.nome || '').trim().split(/\s+/)[0] || '';
+
+    $('#olaNome').textContent = primeiro ? 'Olá, ' + primeiro : 'Olá';
+    $('#olaSub').textContent = vazio ? 'Sua conta está ativa. Comece indicando uma empresa.' : 'Aqui estão suas indicações até agora.';
+    $('#atualizado').textContent = 'Atualizado às ' + horaAgora();
+
+    var fechadas = d.total_fechadas != null ? d.total_fechadas : lista.filter(function(i){ return i.status === 'fechado'; }).length;
+    $('#mTotal').textContent = d.total_indicacoes || lista.length || 0;
+    $('#mTotalNota').textContent = fechadas ? fechadas + (fechadas === 1 ? ' virou contrato' : ' viraram contrato') : 'nenhuma virou contrato ainda';
+    $('#mVoucher').textContent = brl(d.voucher_acumulado);
+    var prox = d.proxima_recompensa != null ? d.proxima_recompensa : VOUCHERS[Math.min(fechadas, 4)];
+    $('#mProx').textContent = brl(prox);
+
+    var pos = Math.max(0, Math.min(5, d.posicao_progressao != null ? d.posicao_progressao : fechadas));
+    $$('.degrau').forEach(function(g){
+      var n = parseInt(g.getAttribute('data-n'), 10);
+      g.classList.toggle('feito', n <= pos);
+      g.classList.toggle('atual', n === pos);
+      g.classList.toggle('prox', n === Math.min(pos + 1, 5) && pos < 5);
+    });
+    $('#trilho').style.width = (pos <= 1 ? 0 : (pos - 1) / 4 * 80) + '%';
+    $('#escadaLegenda').textContent = pos > 0
+      ? pos + (pos === 1 ? ' indicação convertida' : ' indicações convertidas')
+      : 'Nenhuma indicação convertida ainda';
+
+    $('#blocoVazio').style.display = vazio ? '' : 'none';
+    $('#blocoLista').style.display = vazio ? 'none' : '';
+    $('#contagem').textContent = lista.length + (lista.length === 1 ? ' empresa' : ' empresas');
+
+    var html = '';
+    lista.forEach(function(it){
+      var st = STATUS[it.status] || STATUS.recebida;
+      var perdido = it.status === 'perdido';
+      var pago = (it.voucher || 0) > 0;
+      var tl = '';
+      for(var i = 1; i <= 5; i++){
+        tl += '<div class="passo' + (i <= st.passo ? ' on' : '') + (i === st.passo ? ' cur' : '') + '"><div class="barra"></div><div class="t">' + PASSOS[i-1] + '</div></div>';
+      }
+      html += '<article class="ind' + (perdido ? ' perdido' : '') + '">'
+        + '<div class="ind-top"><div>'
+        +   '<div class="ind-nome">' + escapar(it.empresa || 'Empresa') + '</div>'
+        +   '<span class="etiqueta ' + st.cls + '"><i></i>' + st.rot + '</span>'
+        + '</div>'
+        + '<div class="ind-v' + (pago ? ' pago' : '') + '"><div class="n">' + brl(it.voucher) + '</div>'
+        +   '<div class="s">' + (perdido ? 'Encerrada' : (pago ? 'Voucher liberado' : 'Voucher pendente')) + '</div></div>'
+        + '</div>'
+        + (perdido ? '' : '<div class="linha-tempo">' + tl + '</div>')
+        + '</article>';
+    });
+    $('#lista').innerHTML = html;
+    mostrar('ePainel');
+  };
+
+  var ultimoEmail = '';
+  var buscando = false;
+
+  var rotear = function(d){
+    if(!d || d.erro_tecnico || d.ok === false && d.motivo !== 'nao_cliente'){
+      $('#erroCodigo').textContent = d && d.error ? 'Código: ' + d.error : '';
+      mostrar('eErro');
+      return;
+    }
+    if(d.motivo === 'sessao_invalida' || d.motivo === 'sessao_expirada'){ sair(); return; }
+    if(d.encontrado === false || d.motivo === 'nao_cliente'){ mostrar('eNaoCliente'); return; }
+    desenhar(d);
+  };
+
+  var carregar = function(email, opc){
+    opc = opc || {};
+    ultimoEmail = email;
+    if(buscando) return;
+    buscando = true;
+    var btnA = $('#btnAtualizar');
+    if(opc.silencioso){ btnA.setAttribute('data-busy','1'); }
+    else {
+      $('#carTitulo').textContent = opc.titulo || 'Buscando suas indicações';
+      $('#carSub').textContent = opc.sub || 'Isso leva alguns segundos.';
+      mostrar('eCarregando');
+    }
+    var espera = new Promise(function(r){ setTimeout(r, opc.silencioso ? 400 : 800); });
+    var consulta = DEMO
+      ? Promise.resolve(DADOS_DEMO)
+      : post('consulta-indicacoes', { sessao: lerSessao() });
+    Promise.all([consulta, espera]).then(function(a){
+      buscando = false; btnA.removeAttribute('data-busy'); rotear(a[0]);
+    }).catch(function(){
+      buscando = false; btnA.removeAttribute('data-busy'); rotear({ erro_tecnico:true, error:'falha_de_rede' });
+    });
+  };
+
+  var sair = function(e){
+    if(e) e.preventDefault();
+    apagarSessao();
+    $('#loginSenha').value = '';
+    $('#loginErro').classList.remove('on');
+    mostrar('eLogin');
+  };
+
+  /* ---------- login ---------- */
+  ['#loginEmail','#loginSenha'].forEach(function(s){
+    $(s).addEventListener('input', function(){ this.parentNode.classList.remove('err'); $('#loginErro').classList.remove('on'); });
+  });
+  $('#formLogin').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = $('#loginEmail').value.trim().toLowerCase();
+    var senha = $('#loginSenha').value;
+    var ok = true;
+    if(!emailValido(email)){ $('#fLoginEmail').classList.add('err'); ok = false; }
+    if(!senha){ $('#fLoginSenha').classList.add('err'); ok = false; }
+    if(!ok) return;
+    if(DEMO){ carregar(email); return; }
+    var btn = this.querySelector('button[type=submit]');
+    ocupado(btn, 'Conferindo seu acesso...');
+    post('fazer-login', { email: email, senha: senha }).then(function(d){
+      ocupado(btn, null);
+      if(d.ok){ gravarSessao(d.token); carregar(d.email || email); }
+      else if(d.motivo === 'nao_cliente'){ mostrar('eNaoCliente'); }
+      else if(d.erro_tecnico){ rotear(d); }
+      else { $('#loginErro').textContent = d.error || 'E-mail ou senha incorretos.'; $('#loginErro').classList.add('on'); }
+    }).catch(function(){
+      ocupado(btn, null);
+      $('#loginErro').textContent = 'Não foi possível conectar. Tente novamente.';
+      $('#loginErro').classList.add('on');
+    });
+  });
+
+  /* ---------- cadastro ---------- */
+  ['#cadNome','#cadEmail','#cadSenha','#cadConf'].forEach(function(s){
+    $(s).addEventListener('input', function(){ this.parentNode.classList.remove('err'); $('#cadErro').classList.remove('on'); });
+  });
+  $('#formCadastro').addEventListener('submit', function(e){
+    e.preventDefault();
+    var nome = $('#cadNome').value.trim();
+    var email = $('#cadEmail').value.trim().toLowerCase();
+    var senha = $('#cadSenha').value;
+    var conf = $('#cadConf').value;
+    var ok = true;
+    if(!nome){ $('#fCadNome').classList.add('err'); ok = false; }
+    if(!emailValido(email)){ $('#fCadEmail').classList.add('err'); ok = false; }
+    if(!senha || senha.length < 8){ $('#fCadSenha').classList.add('err'); ok = false; }
+    if(senha !== conf){ $('#fCadConf').classList.add('err'); ok = false; }
+    if(!ok) return;
+    if(DEMO){ carregar(email, { titulo:'Conta criada. Preparando seu painel' }); return; }
+    var btn = this.querySelector('button[type=submit]');
+    ocupado(btn, 'Conferindo seu contrato...');
+    post('criar-senha', { nome: nome, email: email, senha: senha }).then(function(d){
+      ocupado(btn, null);
+      if(d.ok){ gravarSessao(d.token); carregar(d.email || email, { titulo:'Conta criada. Preparando seu painel' }); }
+      else if(d.motivo === 'nao_cliente'){ mostrar('eNaoCliente'); }
+      else if(d.erro_tecnico){ rotear(d); }
+      else { $('#cadErro').textContent = d.error || 'Não foi possível criar a conta.'; $('#cadErro').classList.add('on'); }
+    }).catch(function(){
+      ocupado(btn, null);
+      $('#cadErro').textContent = 'Não foi possível conectar. Tente novamente.';
+      $('#cadErro').classList.add('on');
+    });
+  });
+
+  /* ---------- navegação ---------- */
+  $('#irCadastro').addEventListener('click', function(e){ e.preventDefault(); mostrar('eCadastro'); });
+  $('#irLogin').addEventListener('click', function(e){ e.preventDefault(); mostrar('eLogin'); });
+  $$('.voltar, .sair').forEach(function(b){ b.addEventListener('click', sair); });
+  $('#btnTentar').addEventListener('click', function(){ if(ultimoEmail || lerSessao()) carregar(ultimoEmail); else mostrar('eLogin'); });
+  $('#btnAtualizar').addEventListener('click', function(){ carregar(ultimoEmail, { silencioso:true }); });
+
+  /* ---------- abertura ---------- */
+  if(DEMO){
+    var tela = (location.search.match(/[?&]tela=([a-z]+)/) || [])[1];
+    if(tela === 'cadastro') mostrar('eCadastro');
+    else if(tela === 'naocliente') mostrar('eNaoCliente');
+    else if(tela === 'erro') mostrar('eErro');
+    else if(tela === 'vazio') { DADOS_DEMO = { encontrado:true, nome:'Mariana Costa', total_indicacoes:0, indicacoes:[] }; carregar('demo'); }
+    else if(tela === 'painel') carregar('demo');
+  } else if(lerSessao()){
+    mostrar('eCarregando');
+    post('validar-sessao', { sessao: lerSessao() }).then(function(d){
+      if(d.valida){ carregar(d.email || '', { titulo:'Atualizando seus dados' }); }
+      else { apagarSessao(); mostrar('eLogin'); }
+    }).catch(function(){ apagarSessao(); mostrar('eLogin'); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MASA Growth · Painel do Programa de Indicação</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --petroleo:#0F2535; --petroleo-2:#1A3547; --verde:#2A9A69; --verde-esc:#21805A; --verde-claro:#E7F4EE;
+  --ouro:#E6B830; --ouro-claro:#FBF4DC; --tinta:#14212B; --cinza:#5B6872; --cinza-2:#8A949B;
+  --linha:#E3E7EA; --fundo:#F5F7F8; --branco:#FFFFFF; --erro:#B4442F; --erro-claro:#F8E9E5;
+  --raio:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.5;color:var(--tinta);background:var(--fundo);min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--verde-esc)}
+
+.topo{background:var(--petroleo);color:#fff}
+.topo-in{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
+.marca img{height:32px;display:block}
+.marca-txt{font-size:13px;color:#B9C6CF;border-left:1px solid rgba(255,255,255,.2);padding-left:14px}
+.topo-acoes{display:none;gap:8px;align-items:center}
+body.logado .topo-acoes{display:flex}
+.btn-topo{background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:var(--raio);padding:7px 14px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn-topo:hover{border-color:rgba(255,255,255,.6)}
+.btn-topo[data-busy] .spin{display:inline-block}
+.quem{font-size:12.5px;color:#B9C6CF;margin-right:6px}
+
+.pagina{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
+.estado{display:none}
+.estado.ativo{display:block}
+
+/* login */
+.login-wrap{min-height:calc(100vh - 140px);display:flex;align-items:center;justify-content:center}
+.cartao{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:32px}
+.cartao-form{width:100%;max-width:420px}
+.selo{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--verde-esc);margin-bottom:8px}
+.cartao h1{font-size:22px;font-weight:700}
+.sub{color:var(--cinza);margin:6px 0 22px}
+.campo{margin-bottom:14px}
+.campo label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.campo input{width:100%;padding:11px 12px;border:1px solid #CBD2D7;border-radius:var(--raio);background:#fff;color:var(--tinta)}
+.campo input:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 3px rgba(42,154,105,.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--raio);padding:11px 18px;font-weight:700;font-size:14px;text-decoration:none}
+.btn-verde{background:var(--verde);color:#fff;width:100%}
+.btn-verde:hover{background:var(--verde-esc)}
+.btn-verde:disabled{opacity:.7;cursor:default}
+.btn-ouro{background:var(--ouro);color:var(--petroleo)}
+.btn-linha{background:#fff;border:1px solid #CBD2D7;color:var(--tinta);padding:8px 14px;font-weight:500}
+.btn-linha:hover{border-color:var(--cinza-2)}
+.alerta{display:none;background:var(--erro-claro);color:var(--erro);border-radius:var(--raio);padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.alerta.on{display:block}
+.spin{display:none;width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
+.btn .spin{display:inline-block}
+.spin.lg{display:inline-block;width:34px;height:34px;border-width:3px;color:var(--verde)}
+@keyframes gira{to{transform:rotate(360deg)}}
+.centro{text-align:center;padding:64px 32px}
+.centro h2{font-size:20px;font-weight:700;margin-top:16px}
+.centro p{color:var(--cinza);margin:6px auto 22px;max-width:440px}
+.codigo{font-size:12px;color:var(--cinza-2);margin-top:12px}
+
+/* cabeçalho do painel */
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.cab h1{font-size:24px;font-weight:700}
+.cab p{color:var(--cinza)}
+.atualizado{font-size:12.5px;color:var(--cinza-2)}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:18px 20px}
+.kpi .rot{font-size:12.5px;color:var(--cinza);font-weight:500}
+.kpi .val{font-size:28px;font-weight:700;line-height:1.25;margin-top:4px}
+.kpi .nota{font-size:12.5px;color:var(--cinza-2)}
+.kpi.ouro{box-shadow:inset 3px 0 0 var(--ouro);border-color:var(--ouro)}
+.taxas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.taxa{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.taxa .rot{font-weight:500}
+.taxa .rot small{display:block;font-size:12px;color:var(--cinza-2);font-weight:400}
+.taxa .val{font-size:22px;font-weight:700}
+.taxa .val span{font-size:14px;color:var(--cinza);font-weight:500}
+
+.duas{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}
+.bloco{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:20px 22px}
+.bloco h2{font-size:16px;font-weight:700}
+.bloco .desc{font-size:12.5px;color:var(--cinza);margin:2px 0 14px}
+.legenda{display:flex;gap:14px;font-size:12.5px;color:var(--cinza);margin-bottom:6px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#grafico svg{display:block;width:100%;height:auto}
+.aviso{font-size:12.5px;color:#8A6A0C;background:var(--ouro-claro);border-radius:var(--raio);padding:8px 10px;margin-top:10px;display:none}
+
+.funil-linha{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+.funil-linha .barra{height:22px;background:#EEF1F3;border-radius:4px;overflow:hidden}
+.funil-linha .barra span{display:block;height:100%;background:var(--petroleo-2);border-radius:4px}
+.funil-linha.fechado .barra span{background:var(--verde)}
+.funil-linha .n{text-align:right;font-weight:700}
+.funil-perdido{font-size:12.5px;color:var(--cinza);border-top:1px solid var(--linha);padding-top:10px;margin-top:12px}
+
+/* tabela */
+.tab-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.abas{display:flex;gap:4px;background:#EEF1F3;padding:3px;border-radius:var(--raio)}
+.abas button{border:0;background:transparent;padding:6px 14px;border-radius:4px;font-weight:500;color:var(--cinza)}
+.abas button.on{background:#fff;color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap}
+.filtros input,.filtros select{padding:8px 10px;border:1px solid #CBD2D7;border-radius:var(--raio);background:#fff;color:var(--tinta)}
+.filtros input{width:220px}
+.tabela-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--linha);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #EEF1F3;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+td .s{display:block;font-size:12px;color:var(--cinza-2)}
+.etiqueta{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:#EEF1F3;color:var(--cinza);white-space:nowrap}
+.etiqueta i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.etiqueta.contato,.etiqueta.reuniao,.etiqueta.proposta{background:#E8EEF3;color:var(--petroleo-2)}
+.etiqueta.fechado{background:var(--verde-claro);color:var(--verde-esc)}
+.etiqueta.perdido{background:#F1EFEF;color:#7B6F6F}
+.dias-alto{color:var(--erro);font-weight:700}
+.sem-dados{text-align:center;color:var(--cinza);padding:28px}
+.rodape{font-size:12px;color:var(--cinza-2);margin-top:20px}
+
+@media (max-width:980px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .duas,.taxas{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .kpis{grid-template-columns:1fr}
+  .marca-txt,.quem{display:none}
+  .filtros input{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="https://masamarketing.com.br/" aria-label="MASA Growth">
+      <img src="https://email-editor-production.s3.amazonaws.com/images/1011265/Group%201.png" alt="MASA Growth">
+      <span class="marca-txt">Painel do Programa de Indicação</span>
+    </a>
+    <div class="topo-acoes">
+      <span class="quem" id="quem"></span>
+      <button class="btn-topo" id="btnAtualizar" type="button"><span class="spin"></span>Atualizar</button>
+      <button class="btn-topo" id="btnSair" type="button">Sair</button>
+    </div>
+  </div>
+</header>
+
+<main class="pagina">
+
+  <!-- LOGIN -->
+  <section class="estado ativo" id="eLogin">
+    <div class="login-wrap">
+      <div class="cartao cartao-form">
+        <span class="selo">Acesso restrito</span>
+        <h1>Painel do Programa de Indicação</h1>
+        <p class="sub">Entre com o e-mail do time MASA autorizado a ver todas as indicações e vouchers.</p>
+        <div class="alerta" id="loginErro"></div>
+        <form id="formLogin" novalidate>
+          <div class="campo">
+            <label for="admEmail">E-mail</label>
+            <input id="admEmail" type="email" autocomplete="username" placeholder="nome@masamarketing.com.br">
+          </div>
+          <div class="campo">
+            <label for="admSenha">Senha</label>
+            <input id="admSenha" type="password" autocomplete="current-password" placeholder="Sua senha">
+          </div>
+          <button class="btn btn-verde" type="submit">Entrar no painel</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARREGANDO -->
+  <section class="estado" id="eCarregando">
+    <div class="cartao centro">
+      <span class="spin lg"></span>
+      <h2>Carregando as indicações</h2>
+      <p>Estamos consultando todos os negócios do funil de indicação.</p>
+    </div>
+  </section>
+
+  <!-- ERRO -->
+  <section class="estado" id="eErro">
+    <div class="cartao centro">
+      <h2>Não foi possível carregar o painel</h2>
+      <p id="erroTexto">A consulta ao sistema falhou. Tente novamente em alguns minutos.</p>
+      <button class="btn btn-ouro" id="btnTentar" type="button">Tentar novamente</button>
+      <p class="codigo" id="erroCodigo"></p>
+    </div>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="estado" id="ePainel">
+    <div class="cab">
+      <div>
+        <h1>Programa de Indicação MASA</h1>
+        <p>Todas as indicações, o tempo em aberto de cada uma e os vouchers liberados.</p>
+      </div>
+      <span class="atualizado" id="atualizado"></span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="rot">Clientes elegíveis</div><div class="val" id="kElegiveis">0</div><div class="nota">com negócio ganho no CRM</div></div>
+      <div class="kpi"><div class="rot">Indicações em aberto</div><div class="val" id="kAbertas">0</div><div class="nota" id="kAbertasNota">&nbsp;</div></div>
+      <div class="kpi"><div class="rot">Indicações recebidas</div><div class="val" id="kTotal">0</div><div class="nota" id="kTotalNota">&nbsp;</div></div>
+      <div class="kpi ouro"><div class="rot">Vouchers liberados</div><div class="val" id="kVoucher">R$ 0</div><div class="nota" id="kVoucherNota">&nbsp;</div></div>
+    </div>
+
+    <div class="taxas">
+      <div class="taxa"><div class="rot">Participação<small>clientes elegíveis que já indicaram</small></div><div class="val" id="tPart">0<span>%</span></div></div>
+      <div class="taxa"><div class="rot">Conversão<small>indicações que viraram contrato</small></div><div class="val" id="tConv">0<span>%</span></div></div>
+      <div class="taxa"><div class="rot">Tempo médio em aberto<small>indicações ainda em andamento</small></div><div class="val" id="tTempo">—</div></div>
+    </div>
+
+    <div class="duas">
+      <div class="bloco">
+        <h2>Evolução mensal</h2>
+        <p class="desc">Indicações recebidas e contratos fechados por mês, últimos 6 meses.</p>
+        <div class="legenda"><span><i style="background:var(--petroleo-2)"></i>Recebidas</span><span><i style="background:var(--verde)"></i>Fechadas</span></div>
+        <div id="grafico"></div>
+        <p class="aviso" id="avisoDatas">Algumas indicações chegaram sem data e ficaram fora do gráfico.</p>
+      </div>
+      <div class="bloco">
+        <h2>Funil de indicações</h2>
+        <p class="desc">Onde estão as empresas indicadas dentro do funil do CRM.</p>
+        <div id="funil"></div>
+      </div>
+    </div>
+
+    <div class="bloco">
+      <div class="tab-cab">
+        <div class="abas" role="tablist">
+          <button class="on" id="abaInd" type="button" role="tab">Indicações</button>
+          <button id="abaCli" type="button" role="tab">Clientes</button>
+        </div>
+        <div class="filtros">
+          <input id="busca" type="search" placeholder="Buscar empresa ou cliente">
+          <select id="fStatus" aria-label="Filtrar por etapa">
+            <option value="">Todas as etapas</option>
+            <option value="recebida">Indicação recebida</option>
+            <option value="contato">Em contato</option>
+            <option value="reuniao">Reunião agendada</option>
+            <option value="proposta">Proposta apresentada</option>
+            <option value="fechado">Contrato fechado</option>
+            <option value="perdido">Não avançou</option>
+          </select>
+          <select id="ordem" aria-label="Ordenar">
+            <option value="recentes">Mais recentes</option>
+            <option value="antigas">Mais antigas</option>
+            <option value="tempo">Maior tempo em aberto</option>
+            <option value="voucher">Maior voucher</option>
+          </select>
+          <button class="btn btn-linha" id="btnCsv" type="button">Exportar CSV</button>
+        </div>
+      </div>
+      <div class="tabela-wrap"><table id="tabela"></table></div>
+    </div>
+
+    <p class="rodape">MASA Growth · painel interno do Programa de Indicação. Os dados vêm do funil "Programa de Indicação MASA" no RD CRM.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var API = '/.netlify/functions';
+  var CHAVE = 'masa_admin_sessao';
+  var DEMO = /[?&]demo=1/.test(location.search);
+
+  var STATUS = {
+    recebida: { rot:'Indicação recebida',   cls:'recebida', ord:1, aberta:true },
+    contato:  { rot:'Em contato',           cls:'contato',  ord:2, aberta:true },
+    reuniao:  { rot:'Reunião agendada',     cls:'reuniao',  ord:3, aberta:true },
+    proposta: { rot:'Proposta apresentada', cls:'proposta', ord:4, aberta:true },
+    fechado:  { rot:'Contrato fechado',     cls:'fechado',  ord:5, aberta:false },
+    perdido:  { rot:'Não avançou',          cls:'perdido',  ord:0, aberta:false }
+  };
+  var ORDEM = ['recebida','contato','reuniao','proposta','fechado'];
+  var MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var ERROS = {
+    sessao_invalida: 'Sua sessão não é mais válida. Entre novamente.',
+    sessao_expirada: 'Sua sessão expirou. Entre novamente.',
+    nao_autorizado: 'Este e-mail não tem acesso ao painel.',
+    crm_recusou: 'O RD CRM recusou a consulta. O token de acesso pode ter expirado.',
+    webhook_indisponivel: 'O n8n não respondeu. Verifique se o fluxo está ativo.',
+    resposta_invalida: 'O n8n respondeu em um formato inesperado.',
+    falha_de_rede: 'Não foi possível alcançar o servidor.'
+  };
+
+  var DEMO_DADOS = {
+    ok:true, elegiveis:42, participantes:9, total_indicacoes:17, total_fechadas:5, voucher_total:900,
+    taxa_participacao:21, taxa_conversao:29,
+    indicacoes:[
+      {empresa:'Construtora Horizonte', status:'fechado', voucher:100, data_indicacao:'2026-07-08', data_fechamento:'2026-08-19', indicador_nome:'Mariana Costa', indicador_email:'mariana@vertexobras.com.br'},
+      {empresa:'Arquitetura Lume', status:'fechado', voucher:200, data_indicacao:'2026-08-21', data_fechamento:'2026-10-02', indicador_nome:'Mariana Costa', indicador_email:'mariana@vertexobras.com.br'},
+      {empresa:'Metalúrgica Duarte', status:'proposta', voucher:0, data_indicacao:'2026-11-20', indicador_nome:'Mariana Costa', indicador_email:'mariana@vertexobras.com.br'},
+      {empresa:'Revest Acabamentos', status:'contato', voucher:0, data_indicacao:'2026-12-03', indicador_nome:'Mariana Costa', indicador_email:'mariana@vertexobras.com.br'},
+      {empresa:'Pisos Andrade', status:'fechado', voucher:100, data_indicacao:'2026-07-15', data_fechamento:'2026-09-01', indicador_nome:'Ricardo Lemos', indicador_email:'ricardo@lemosinteriores.com.br'},
+      {empresa:'Studio Traço', status:'reuniao', voucher:0, data_indicacao:'2026-11-04', indicador_nome:'Ricardo Lemos', indicador_email:'ricardo@lemosinteriores.com.br'},
+      {empresa:'Grupo Educa Mais', status:'fechado', voucher:100, data_indicacao:'2026-09-09', data_fechamento:'2026-11-12', indicador_nome:'Paula Viana', indicador_email:'paula@institutoviana.org.br'},
+      {empresa:'Colégio Aurora', status:'perdido', voucher:0, data_indicacao:'2026-08-12', indicador_nome:'Paula Viana', indicador_email:'paula@institutoviana.org.br'},
+      {empresa:'Esquadrias Nobre', status:'recebida', voucher:0, data_indicacao:'2026-12-08', indicador_nome:'Fábio Rocha', indicador_email:'fabio@rochaequip.com.br'},
+      {empresa:'Usinagem Precisa', status:'proposta', voucher:0, data_indicacao:'2026-10-01', indicador_nome:'Fábio Rocha', indicador_email:'fabio@rochaequip.com.br'},
+      {empresa:'Mármores Itaú', status:'fechado', voucher:300, data_indicacao:'2026-10-22', data_fechamento:'2026-12-01', indicador_nome:'Mariana Costa', indicador_email:'mariana@vertexobras.com.br'},
+      {empresa:'Vidraçaria Central', status:'contato', voucher:0, data_indicacao:'2026-11-28', indicador_nome:'Juliana Prado', indicador_email:'juliana@pradoarq.com.br'},
+      {empresa:'Casa Bela Interiores', status:'recebida', voucher:0, data_indicacao:'2026-12-09', indicador_nome:'Juliana Prado', indicador_email:'juliana@pradoarq.com.br'},
+      {empresa:'Telhados Sul', status:'perdido', voucher:0, data_indicacao:'2026-09-17', indicador_nome:'André Moura', indicador_email:'andre@mouraconstrucoes.com.br'},
+      {empresa:'Iluminar Projetos', status:'reuniao', voucher:0, data_indicacao:'2026-11-11', indicador_nome:'André Moura', indicador_email:'andre@mouraconstrucoes.com.br'},
+      {empresa:'Forma Concreto', status:'contato', voucher:0, data_indicacao:'2026-10-27', indicador_nome:'Carla Nunes', indicador_email:'carla@nuneseng.com.br'},
+      {empresa:'Instituto Saber', status:'recebida', voucher:0, data_indicacao:'2026-12-05', indicador_nome:'Paula Viana', indicador_email:'paula@institutoviana.org.br'}
+    ]
+  };
+
+  var dados = null, aba = 'ind', carregando = false;
+
+  /* ---------- utilitários ---------- */
+  var brl = function(n){ return 'R$ ' + Math.round(Number(n)||0).toLocaleString('pt-BR'); };
+  var escapar = function(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  };
+  var hora = function(){ return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+  var lerData = function(v){
+    if(!v) return null;
+    var s = String(v).trim();
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+    m = s.match(/^(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
+    if(m) return new Date(+m[3], +m[2]-1, +m[1]);
+    var d = new Date(s); return isNaN(d.getTime()) ? null : d;
+  };
+  var fmtData = function(d){ return d ? ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2) + '/' + d.getFullYear() : '—'; };
+  var hoje = function(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  var diasDesde = function(d){ return d ? Math.max(0, Math.round((hoje() - d) / 864e5)) : null; };
+  var lerToken = function(){ try { return localStorage.getItem(CHAVE) || ''; } catch(e){ return ''; } };
+  var gravarToken = function(t){ try { localStorage.setItem(CHAVE, t); } catch(e){} };
+  var apagarToken = function(){ try { localStorage.removeItem(CHAVE); } catch(e){} };
+
+  var mostrar = function(id){
+    $$('.estado').forEach(function(s){ s.classList.remove('ativo'); });
+    $('#' + id).classList.add('ativo');
+    document.body.classList.toggle('logado', id !== 'eLogin');
+  };
+  var post = function(rota, corpo){
+    return fetch(API + '/' + rota, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(corpo || {}) })
+      .then(function(r){ return r.json(); });
+  };
+
+  /* ---------- normalização ---------- */
+  var preparar = function(d){
+    var lista = (d.indicacoes || []).map(function(i){
+      var di = lerData(i.data_indicacao), df = lerData(i.data_fechamento);
+      var st = STATUS[i.status] || STATUS.recebida;
+      return {
+        empresa: i.empresa || 'Empresa', status: STATUS[i.status] ? i.status : 'recebida',
+        voucher: Number(i.voucher) || 0, di: di, df: df,
+        dias: st.aberta ? diasDesde(di) : null,
+        nome: i.indicador_nome || '', email: (i.indicador_email || '').toLowerCase()
+      };
+    });
+    var porCliente = {};
+    lista.forEach(function(i){
+      var k = i.email || i.nome;
+      if(!porCliente[k]) porCliente[k] = { nome:i.nome, email:i.email, total:0, abertas:0, fechadas:0, voucher:0, ultima:null };
+      var c = porCliente[k];
+      c.total++; if(STATUS[i.status].aberta) c.abertas++; if(i.status === 'fechado') c.fechadas++;
+      c.voucher += i.voucher; if(i.di && (!c.ultima || i.di > c.ultima)) c.ultima = i.di;
+    });
+    return { kpi:d, lista:lista, clientes:Object.keys(porCliente).map(function(k){ return porCliente[k]; }) };
+  };
+
+  /* ---------- desenho ---------- */
+  var desenharKpis = function(){
+    var d = dados.kpi, l = dados.lista;
+    var abertas = l.filter(function(i){ return STATUS[i.status].aberta; });
+    var fechadas = l.filter(function(i){ return i.status === 'fechado'; }).length;
+    var comDias = abertas.filter(function(i){ return i.dias !== null; });
+    var media = comDias.length ? Math.round(comDias.reduce(function(s,i){ return s + i.dias; }, 0) / comDias.length) : null;
+    var participantes = d.participantes != null ? d.participantes : dados.clientes.length;
+
+    $('#kElegiveis').textContent = d.elegiveis != null ? d.elegiveis : '—';
+    $('#kAbertas').textContent = abertas.length;
+    $('#kAbertasNota').textContent = participantes + (participantes === 1 ? ' cliente já indicou' : ' clientes já indicaram');
+    $('#kTotal').textContent = l.length;
+    $('#kTotalNota').textContent = fechadas ? fechadas + (fechadas === 1 ? ' virou contrato' : ' viraram contrato') : 'nenhuma virou contrato';
+    var vt = d.voucher_total != null ? d.voucher_total : l.reduce(function(s,i){ return s + i.voucher; }, 0);
+    $('#kVoucher').textContent = brl(vt);
+    $('#kVoucherNota').textContent = fechadas + (fechadas === 1 ? ' voucher liberado' : ' vouchers liberados');
+
+    var tp = d.taxa_participacao != null ? d.taxa_participacao : (d.elegiveis ? Math.round(participantes / d.elegiveis * 100) : 0);
+    var decididas = l.filter(function(i){ return i.status === 'fechado' || i.status === 'perdido'; }).length;
+    var tc = d.taxa_conversao != null ? d.taxa_conversao : (l.length ? Math.round(fechadas / l.length * 100) : 0);
+    $('#tPart').innerHTML = tp + '<span>%</span>';
+    $('#tConv').innerHTML = tc + '<span>%</span>';
+    $('#tTempo').innerHTML = media === null ? '—' : media + '<span> dias</span>';
+  };
+
+  var desenharGrafico = function(){
+    var agora = hoje(), meses = [];
+    for(var k = 5; k >= 0; k--){ var m = new Date(agora.getFullYear(), agora.getMonth() - k, 1); meses.push({ ano:m.getFullYear(), mes:m.getMonth(), rec:0, fec:0 }); }
+    var semData = 0;
+    dados.lista.forEach(function(i){
+      if(!i.di){ semData++; return; }
+      meses.forEach(function(m){
+        if(i.di.getFullYear() === m.ano && i.di.getMonth() === m.mes) m.rec++;
+        if(i.df && i.df.getFullYear() === m.ano && i.df.getMonth() === m.mes) m.fec++;
+      });
+    });
+    var max = Math.max(1, Math.max.apply(null, meses.map(function(m){ return Math.max(m.rec, m.fec); })));
+    var passo = max <= 4 ? 1 : max <= 10 ? 2 : Math.ceil(max / 5);
+    var topo = Math.ceil(max / passo) * passo;
+    var W = 560, H = 220, e = 34, b = 28, t = 12, larg = (W - e - 8) / 6, alt = H - b - t;
+    var y = function(v){ return t + alt - v / topo * alt; };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Indicações recebidas e fechadas por mês">';
+    for(var g = 0; g <= topo; g += passo){
+      svg += '<line x1="' + e + '" x2="' + (W - 8) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#E3E7EA"/>';
+      svg += '<text x="' + (e - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="11" fill="#8A949B">' + g + '</text>';
+    }
+    meses.forEach(function(m, idx){
+      var cx = e + larg * idx + larg / 2, bw = Math.min(22, larg / 3.2);
+      [[m.rec, '#1A3547', -bw / 2 - 2], [m.fec, '#2A9A69', bw / 2 + 2]].forEach(function(s){
+        var h = y(0) - y(s[0]);
+        svg += '<rect x="' + (cx + s[2] - bw / 2) + '" y="' + y(s[0]) + '" width="' + bw + '" height="' + Math.max(h, 0) + '" rx="2" fill="' + s[1] + '"><title>' + s[0] + '</title></rect>';
+        if(s[0] > 0) svg += '<text x="' + (cx + s[2]) + '" y="' + (y(s[0]) - 4) + '" text-anchor="middle" font-size="11" fill="#5B6872">' + s[0] + '</text>';
+      });
+      svg += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="#5B6872">' + MESES[m.mes] + '</text>';
+    });
+    svg += '</svg>';
+    $('#grafico').innerHTML = svg;
+    $('#avisoDatas').style.display = semData ? 'block' : 'none';
+    if(semData) $('#avisoDatas').textContent = semData + (semData === 1 ? ' indicação chegou sem data e ficou fora do gráfico.' : ' indicações chegaram sem data e ficaram fora do gráfico.');
+  };
+
+  var desenharFunil = function(){
+    var cont = {}; Object.keys(STATUS).forEach(function(k){ cont[k] = 0; });
+    dados.lista.forEach(function(i){ cont[i.status]++; });
+    var max = Math.max(1, Math.max.apply(null, ORDEM.map(function(k){ return cont[k]; })));
+    var html = '';
+    ORDEM.forEach(function(k){
+      html += '<div class="funil-linha ' + k + '"><span>' + STATUS[k].rot + '</span><div class="barra"><span style="width:' + (cont[k] / max * 100) + '%"></span></div><span class="n">' + cont[k] + '</span></div>';
+    });
+    html += '<p class="funil-perdido">Não avançaram: <strong>' + cont.perdido + '</strong></p>';
+    $('#funil').innerHTML = html;
+  };
+
+  var filtrar = function(){
+    var q = $('#busca').value.trim().toLowerCase(), st = $('#fStatus').value, ord = $('#ordem').value;
+    if(aba === 'ind'){
+      var l = dados.lista.filter(function(i){
+        return (!st || i.status === st) && (!q || (i.empresa + ' ' + i.nome + ' ' + i.email).toLowerCase().indexOf(q) >= 0);
+      });
+      l.sort(function(a, b){
+        if(ord === 'antigas') return (a.di || 0) - (b.di || 0);
+        if(ord === 'tempo') return (b.dias == null ? -1 : b.dias) - (a.dias == null ? -1 : a.dias);
+        if(ord === 'voucher') return b.voucher - a.voucher;
+        return (b.di || 0) - (a.di || 0);
+      });
+      return l;
+    }
+    var c = dados.clientes.filter(function(x){ return !q || (x.nome + ' ' + x.email).toLowerCase().indexOf(q) >= 0; });
+    c.sort(function(a, b){
+      if(ord === 'antigas') return (a.ultima || 0) - (b.ultima || 0);
+      if(ord === 'voucher') return b.voucher - a.voucher;
+      if(ord === 'tempo') return b.abertas - a.abertas;
+      return (b.ultima || 0) - (a.ultima || 0);
+    });
+    return c;
+  };
+
+  var desenharTabela = function(){
+    var linhas = filtrar(), html;
+    $('#fStatus').style.display = aba === 'ind' ? '' : 'none';
+    if(aba === 'ind'){
+      html = '<thead><tr><th>Empresa indicada</th><th>Indicador</th><th>Etapa</th><th>Indicada em</th><th class="num">Em aberto</th><th class="num">Voucher</th></tr></thead><tbody>';
+      linhas.forEach(function(i){
+        var st = STATUS[i.status];
+        html += '<tr><td><strong>' + escapar(i.empresa) + '</strong></td>'
+          + '<td>' + escapar(i.nome || '—') + '<span class="s">' + escapar(i.email) + '</span></td>'
+          + '<td><span class="etiqueta ' + st.cls + '"><i></i>' + st.rot + '</span></td>'
+          + '<td>' + fmtData(i.di) + (i.df ? '<span class="s">fechada em ' + fmtData(i.df) + '</span>' : '') + '</td>'
+          + '<td class="num' + (i.dias != null && i.dias > 45 ? ' dias-alto' : '') + '">' + (i.dias == null ? '—' : i.dias + ' dias') + '</td>'
+          + '<td class="num">' + (i.voucher ? brl(i.voucher) : '—') + '</td></tr>';
+      });
+    } else {
+      html = '<thead><tr><th>Cliente indicador</th><th class="num">Indicações</th><th class="num">Em aberto</th><th class="num">Fechadas</th><th>Última indicação</th><th class="num">Voucher acumulado</th></tr></thead><tbody>';
+      linhas.forEach(function(c){
+        html += '<tr><td><strong>' + escapar(c.nome || '—') + '</strong><span class="s">' + escapar(c.email) + '</span></td>'
+          + '<td class="num">' + c.total + '</td><td class="num">' + c.abertas + '</td><td class="num">' + c.fechadas + '</td>'
+          + '<td>' + fmtData(c.ultima) + '</td><td class="num">' + (c.voucher ? brl(c.voucher) : '—') + '</td></tr>';
+      });
+    }
+    if(!linhas.length) html += '<tr><td colspan="6" class="sem-dados">Nada encontrado com esses filtros.</td></tr>';
+    $('#tabela').innerHTML = html + '</tbody>';
+  };
+
+  var desenhar = function(d){
+    dados = preparar(d);
+    desenharKpis(); desenharGrafico(); desenharFunil(); desenharTabela();
+    $('#atualizado').textContent = 'Atualizado às ' + hora();
+    mostrar('ePainel');
+  };
+
+  var erro = function(codigo){
+    if(codigo === 'sessao_invalida' || codigo === 'sessao_expirada' || codigo === 'nao_autorizado'){
+      apagarToken();
+      $('#loginErro').textContent = ERROS[codigo]; $('#loginErro').classList.add('on');
+      mostrar('eLogin'); return;
+    }
+    $('#erroTexto').textContent = ERROS[codigo] || 'A consulta ao sistema falhou. Tente novamente em alguns minutos.';
+    $('#erroCodigo').textContent = codigo ? 'Código: ' + codigo : '';
+    mostrar('eErro');
+  };
+
+  var carregar = function(silencioso){
+    if(carregando) return;
+    carregando = true;
+    var btn = $('#btnAtualizar');
+    if(silencioso) btn.setAttribute('data-busy','1'); else mostrar('eCarregando');
+    var espera = new Promise(function(r){ setTimeout(r, silencioso ? 300 : 700); });
+    var req = DEMO ? Promise.resolve(DEMO_DADOS) : post('admin-stats', { token: lerToken() });
+    Promise.all([req, espera]).then(function(a){
+      carregando = false; btn.removeAttribute('data-busy');
+      if(a[0] && a[0].ok) desenhar(a[0]); else erro(a[0] && a[0].error);
+    }).catch(function(){ carregando = false; btn.removeAttribute('data-busy'); erro('falha_de_rede'); });
+  };
+
+  var csv = function(){
+    var linhas = filtrar(), sep = ';', out = [];
+    var c = function(v){ v = String(v == null ? '' : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    if(aba === 'ind'){
+      out.push(['Empresa indicada','Indicador','E-mail do indicador','Etapa','Indicada em','Fechada em','Dias em aberto','Voucher (R$)'].join(sep));
+      linhas.forEach(function(i){ out.push([i.empresa, i.nome, i.email, STATUS[i.status].rot, fmtData(i.di), i.df ? fmtData(i.df) : '', i.dias == null ? '' : i.dias, i.voucher].map(c).join(sep)); });
+    } else {
+      out.push(['Cliente indicador','E-mail','Indicações','Em aberto','Fechadas','Última indicação','Voucher acumulado (R$)'].join(sep));
+      linhas.forEach(function(x){ out.push([x.nome, x.email, x.total, x.abertas, x.fechadas, fmtData(x.ultima), x.voucher].map(c).join(sep)); });
+    }
+    var blob = new Blob(['﻿' + out.join('\r\n')], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'indicacoes-masa-' + (aba === 'ind' ? 'indicacoes' : 'clientes') + '-' + new Date().toISOString().slice(0,10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  /* ---------- eventos ---------- */
+  $('#formLogin').addEventListener('submit', function(e){
+    e.preventDefault();
+    var email = $('#admEmail').value.trim().toLowerCase(), senha = $('#admSenha').value;
+    var al = $('#loginErro'), btn = this.querySelector('button[type=submit]');
+    al.classList.remove('on');
+    if(!email || !senha){ al.textContent = 'Preencha e-mail e senha.'; al.classList.add('on'); return; }
+    if(DEMO){ $('#quem').textContent = email; carregar(); return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Conferindo seu acesso...';
+    post('admin-login', { email: email, senha: senha }).then(function(d){
+      btn.disabled = false; btn.textContent = 'Entrar no painel';
+      if(d.ok){ gravarToken(d.token); $('#admSenha').value = ''; $('#quem').textContent = d.email || email; carregar(); }
+      else { al.textContent = ERROS[d.error] || d.mensagem || 'E-mail ou senha incorretos.'; al.classList.add('on'); }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = 'Entrar no painel';
+      al.textContent = 'Não foi possível conectar. Tente novamente.'; al.classList.add('on');
+    });
+  });
+  $('#abaInd').addEventListener('click', function(){ aba = 'ind'; this.classList.add('on'); $('#abaCli').classList.remove('on'); desenharTabela(); });
+  $('#abaCli').addEventListener('click', function(){ aba = 'cli'; this.classList.add('on'); $('#abaInd').classList.remove('on'); desenharTabela(); });
+  ['#busca','#fStatus','#ordem'].forEach(function(s){ $(s).addEventListener('input', desenharTabela); });
+  $('#btnCsv').addEventListener('click', csv);
+  $('#btnAtualizar').addEventListener('click', function(){ carregar(true); });
+  $('#btnTentar').addEventListener('click', function(){ carregar(); });
+  $('#btnSair').addEventListener('click', function(){ apagarToken(); $('#quem').textContent = ''; mostrar('eLogin'); });
+
+  /* ---------- abertura ---------- */
+  if(DEMO){
+    if(/[?&]tela=painel/.test(location.search)){ $('#quem').textContent = 'msaranti@masamarketing.com.br'; carregar(); }
+  } else if(lerToken()){
+    carregar();
+  }
+})();
+</script>
+</body>
+</html>
