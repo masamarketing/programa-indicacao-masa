@@ -20,17 +20,17 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 a{color:var(--verde-esc)}
 
-.topo{background:var(--petroleo);color:#fff}
+.topo{background:#fff;color:var(--tinta);border-bottom:1px solid var(--linha)}
 .topo-in{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.marca{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
-.marca img{height:32px;display:block;filter:brightness(0) invert(1)}
-.marca-txt{font-size:13px;color:#B9C6CF;border-left:1px solid rgba(255,255,255,.2);padding-left:14px}
+.marca{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--tinta)}
+.marca img{height:40px;width:auto;display:block}
+.marca-txt{font-size:13px;color:var(--cinza);border-left:1px solid var(--linha);padding-left:14px}
 .topo-acoes{display:none;gap:8px;align-items:center}
 body.logado .topo-acoes{display:flex}
-.btn-topo{background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:var(--raio);padding:7px 14px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
-.btn-topo:hover{border-color:rgba(255,255,255,.6)}
+.btn-topo{background:#fff;border:1px solid #CBD2D7;color:var(--tinta);border-radius:var(--raio);padding:7px 14px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn-topo:hover{border-color:var(--cinza-2)}
 .btn-topo[data-busy] .spin{display:inline-block}
-.quem{font-size:12.5px;color:#B9C6CF;margin-right:6px}
+.quem{font-size:12.5px;color:var(--cinza);margin-right:6px}
 
 .pagina{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
 .estado{display:none}
@@ -141,7 +141,7 @@ td .s{display:block;font-size:12px;color:var(--cinza-2)}
 <header class="topo">
   <div class="topo-in">
     <a class="marca" href="https://masamarketing.com.br/" aria-label="MASA Growth">
-      <img src="https://email-editor-production.s3.amazonaws.com/images/1011265/Group%201.png" alt="MASA Growth">
+      <img src="/logo-masa-growth.png" width="84" height="40" alt="MASA Growth">
       <span class="marca-txt">Painel do Programa de Indicação</span>
     </a>
     <div class="topo-acoes">
